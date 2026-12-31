@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#141210" />
+  <title>Taco Night — Kitchen Checklist</title>
+  <style>
+    :root {
+      --bg: #141210;
+      --surface: #1e1b18;
+      --surface-2: #282420;
+      --border: #35302a;
+      --text: #f5f0e8;
+      --muted: #a89f94;
+      --accent: #f59e0b;
+      --accent-dim: rgba(245, 158, 11, 0.16);
+      --green: #22c55e;
+      --green-dim: rgba(34, 197, 94, 0.15);
+      --red: #ef4444;
+      --red-dim: rgba(239, 68, 68, 0.16);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 90px;
+    }
+
+    /* Sticky Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(20, 18, 16, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px 10px;
+    }
+
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .wake-btn {
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .wake-btn.active {
+      background: var(--accent-dim);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .progress-bar {
+      flex: 1;
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .progress-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Phase Tabs */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+
+    .tab {
+      flex: 0 0 auto;
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .tab.active {
+      background: var(--accent);
+      color: #141210;
+      border-color: var(--accent);
+    }
+    .tab .count {
+      font-size: 0.72rem;
+      opacity: 0.85;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 12px 14px;
+    }
+
+    /* Dietary Alert Banner */
+    .alert-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--red);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+    }
+    .alert-card summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--text);
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .alert-card summary::-webkit-details-marker { display: none; }
+    .alert-body {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+    .alert-body strong { color: var(--text); }
+
+    /* Timers Bar */
+    .timers-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      margin-bottom: 14px;
+    }
+    .timers-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .timers-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .timer-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 6px;
+      color: var(--text);
+      cursor: pointer;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .timer-btn.running {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+    }
+    .timer-btn.done {
+      border-color: var(--green);
+      background: var(--green-dim);
+    }
+    .timer-name {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .timer-time {
+      font-size: 1rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .timer-hint {
+      font-size: 0.65rem;
+      color: var(--muted);
+    }
+
+    /* Sections */
+    .section {
+      margin-bottom: 18px;
+    }
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin: 0 2px 8px;
+    }
+    .section-title {
+      font-size: 1rem;
+      font-weight: 800;
+      margin: 0;
+      color: var(--accent);
+    }
+    .section-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Checklist Item */
+    .item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      cursor: pointer;
+      transition: opacity 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+      user-select: none;
+    }
+    .item:active {
+      transform: scale(0.992);
+    }
+    .item.checked {
+      opacity: 0.52;
+      background: #181614;
+      border-color: #26221e;
+    }
+
+    .checkbox {
+      flex: 0 0 26px;
+      height: 26px;
+      border-radius: 8px;
+      border: 2px solid #574f46;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      font-size: 0.95rem;
+      font-weight: 900;
+      color: #141210;
+    }
+    .item.checked .checkbox {
+      background: var(--green);
+      border-color: var(--green);
+    }
+
+    .item-content {
+      flex: 1;
+      min-width: 0;
+    }
+    .item-title {
+      font-size: 0.97rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+    .item.checked .item-title {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+    .item-detail {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .item-detail ul {
+      margin: 4px 0 0;
+      padding-left: 18px;
+    }
+    .item-detail li {
+      margin-bottom: 2px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-top: 5px;
+      margin-right: 4px;
+    }
+    .badge-warn {
+      background: var(--red-dim);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+    .badge-tip {
+      background: var(--accent-dim);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .footer-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .reset-btn {
+      background: transparent;
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-row">
+      <h1>🌮 Taco Night Kitchen</h1>
+      <button id="wakeBtn" class="wake-btn" type="button">Screen: Auto</button>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+      <div id="progressLabel" class="progress-label">0 / 0 (0%)</div>
+    </div>
+    <nav class="tabs" id="tabs"></nav>
+  </header>
+
+  <main class="container">
+    <details class="alert-card">
+      <summary>
+        <span>⚠️ Dietary Rules &amp; Setup</span>
+        <span style="color:var(--muted);font-size:0.78rem;">tap to expand</span>
+      </summary>
+      <div class="alert-body">
+        <p style="margin:0 0 6px;"><strong>NO:</strong> Dairy, Gluten, Soy, Refined Sugar, <strong>Onion</strong> (Kate). <strong>OK:</strong> Garlic.</p>
+        <p style="margin:0 0 6px;"><strong>Cross-contamination:</strong> Use separate utensils &amp; a clean pan/board if Azure or Kate is coeliac/allergic.</p>
+        <p style="margin:0;"><strong>Gear:</strong> Fan-forced oven, induction cooktop, stainless steel cookware. <strong>Target:</strong> Tacos on table ~6:30–7:00 pm, snacks left out after.</p>
+      </div>
+    </details>
+
+    <section class="timers-card" aria-label="Kitchen Timers">
+      <div class="timers-title">Quick Timers (tap to start / pause, double-tap to reset)</div>
+      <div class="timers-grid" id="timersGrid"></div>
+    </section>
+
+    <div id="checklistRoot"></div>
+
+    <footer class="footer">
+      <span class="footer-note">Progress is saved automatically on this device.</span>
+      <button id="resetBtn" class="reset-btn" type="button">Reset Progress</button>
+    </footer>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "taco_night_kitchen_v1";
+
+    const PHASES = [
+      { id: "all", label: "All" },
+      { id: "shop", label: "Shop" },
+      { id: "prep", label: "Prep" },
+      { id: "cook", label: "Cook" },
+      { id: "serve", label: "Serve" }
+    ];
+
+    const TIMERS = [
+      { id: "pickle", name: "Pickle Chill", seconds: 30 * 60 },
+      { id: "salsa", name: "Salsa Rest", seconds: 10 * 60 },
+      { id: "steak", name: "Steak Rest", seconds: 5 * 60 }
+    ];
+
+    const SECTIONS = [
+      {
+        id: "shop-proteins",
+        phase: "shop",
+        title: "Shop — Proteins & Produce",
+        items: [
+          { id: "s-chicken", title: "Chicken thighs (~800g)" },
+          { id: "s-steak", title: "Rump or skirt steak (~500g)" },
+          { id: "s-avos", title: "Avocados (3 ripe)", detail: "For guacamole." },
+          { id: "s-tomatoes", title: "Tomatoes (4 ripe)", detail: "For fresh salsa." },
+          { id: "s-cucumbers", title: "Lebanese cucumbers (2)", detail: "1 for pickling, ½ for salsa, ½ for veggie sticks." },
+          { id: "s-corn", title: "Corn cobs (3)", detail: "For charred corn." },
+          { id: "s-veggies", title: "Carrots (2), red capsicum (1), celery (2 stalks)", detail: "For veggie sticks." },
+          { id: "s-aromatics", title: "Fresh garlic, fresh chilli, coriander (1 bunch), limes (4–5)" },
+          { id: "s-fruit", title: "Strawberries, blueberries & Medjool dates" }
+        ]
+      },
+      {
+        id: "shop-pantry",
+        phase: "shop",
+        title: "Shop — Pantry, Snacks & Spices",
+        items: [
+          { id: "s-tortillas", title: "100% corn tortillas (GF)", badges: [{ type: "warn", text: "Check label: corn, water, lime only — no wheat" }] },
+          { id: "s-chips", title: "Plain salted corn chips", badges: [{ type: "warn", text: "Plain only — no flavoured (onion/sugar/dairy)" }] },
+          { id: "s-hummus", title: "Store-bought hummus", badges: [{ type: "warn", text: "Check label: no onion, dairy, gluten, soy, sugar" }] },
+          { id: "s-almond", title: "100% almond butter", badges: [{ type: "warn", text: "100% almonds only — no sugar or soy oil" }] },
+          { id: "s-olives", title: "Plain olives (kalamata or green)", badges: [{ type: "warn", text: "Unstuffed & unmarinated only" }] },
+          { id: "s-pantry", title: "Olive oil, apple cider vinegar, honey", badges: [{ type: "warn", text: "No malt vinegar (contains gluten)" }] },
+          { id: "s-spices-buy", title: "Dried oregano & black pepper", detail: "Likely need to buy." },
+          { id: "s-spices-check", title: "Check at home: cumin, smoked paprika, pure chilli powder, salt & flaky sea salt", badges: [{ type: "warn", text: "Chilli powder must be 100% chilli (no onion/garlic blend)" }] }
+        ]
+      },
+      {
+        id: "prep-steps",
+        phase: "prep",
+        title: "Prep — 60 to 30 mins before eating",
+        items: [
+          {
+            id: "p-spice-mix",
+            title: "Mix the single-spice blend (for both meats)",
+            detail: "Combine in a small bowl: ground cumin, smoked paprika, dried oregano, pure chilli powder (or chilli flakes/cayenne), salt, and black pepper.",
+            badges: [{ type: "tip", text: "Used for both chicken marinade & steak dry rub" }]
+          },
+          {
+            id: "p-pickle",
+            title: "Make quick pickled cucumber",
+            detail: "<ul><li>Thinly slice 1 Lebanese cucumber into a jar.</li><li>Warm ½ cup apple cider vinegar + ½ cup water + 1 tsp honey + 1 tsp salt just until honey dissolves.</li><li>Pour over cucumber and chill at least 30 mins.</li></ul>",
+            badges: [{ type: "tip", text: "Start 30m Pickle timer ↑" }]
+          },
+          {
+            id: "p-marinate-chicken",
+            title: "Marinate chicken thighs (~800g)",
+            detail: "Toss chicken thighs with half the spice mix, lime juice, crushed fresh garlic, and olive oil. Set aside."
+          },
+          {
+            id: "p-rub-steak",
+            title: "Dry-rub the steak (~500g)",
+            detail: "Pat rump/skirt steak dry and rub with the remaining spice mix. Leave out to take the chill off before searing."
+          },
+          {
+            id: "p-veggies-snacks",
+            title: "Prep snack board (veggie sticks, olives, berries, hummus)",
+            detail: "Cut 2 carrots, 1 red capsicum, 2 celery stalks, and ½ cucumber into sticks. Wash strawberries & blueberries. Put olives & hummus in bowls."
+          },
+          {
+            id: "p-dates",
+            title: "Stuff the Medjool dates",
+            detail: "Split dates open, remove pits, fill with 100% almond butter, and finish with a pinch of flaky sea salt."
+          },
+          {
+            id: "p-chop-fresh",
+            title: "Prep corn & fresh table bits",
+            detail: "Slice kernels off 3 corn cobs into a bowl. Roughly chop coriander, slice fresh chilli, and cut limes into wedges."
+          },
+          {
+            id: "p-salsa",
+            title: "Make fresh no-onion salsa",
+            detail: "Dice 4 ripe tomatoes small + ½ Lebanese cucumber (for crunch). Toss with coriander, lime juice, fresh chilli, and salt. Let sit 10 mins so juices release.",
+            badges: [{ type: "tip", text: "Start 10m Salsa timer ↑" }]
+          }
+        ]
+      },
+      {
+        id: "cook-steps",
+        phase: "cook",
+        title: "Cook — Induction & Stainless Steel",
+        items: [
+          {
+            id: "c-corn",
+            title: "Char the corn",
+            detail: "Hot stainless pan + splash of olive oil. Add corn kernels and <strong>leave them alone</strong> so they blacken in spots, then stir and repeat. Finish with lime juice, salt, a pinch of smoked paprika, and coriander."
+          },
+          {
+            id: "c-chicken",
+            title: "Sear & slice the chicken thighs",
+            detail: "Get stainless pan properly hot, add oil, lay chicken in and <strong>don't move it for a few minutes</strong> so it sears cleanly. Cook through, rest briefly, then slice."
+          },
+          {
+            id: "c-steak",
+            title: "Sear, rest & slice the steak",
+            detail: "Smoking-hot stainless pan + a little oil. Sear hard on both sides. <strong>Rest 5 minutes</strong>, then slice thin <strong>against the grain</strong>.",
+            badges: [{ type: "tip", text: "Start 5m Steak Rest timer ↑" }]
+          },
+          {
+            id: "c-tortillas",
+            title: "Toast & steam the corn tortillas",
+            detail: "<strong>Dry</strong> hot stainless pan (no oil). Toast each tortilla ~30s per side until it puffs slightly with a few brown spots (not crisp). Stack immediately in a clean tea towel and wrap up so they steam soft and bendy."
+          }
+        ]
+      },
+      {
+        id: "serve-steps",
+        phase: "serve",
+        title: "Serve — Last Minute & Snacks",
+        items: [
+          {
+            id: "v-guac",
+            title: "Make guacamole (last minute!)",
+            detail: "Mash 3 ripe avocados with juice of 1 lime, 1 small clove crushed garlic, handful of coriander, salt, and optional fresh chilli. Serve straight away so it doesn't brown."
+          },
+          {
+            id: "v-tacos",
+            title: "Put out the DIY Taco Bar (~6:30–7:00 pm)",
+            detail: "Sliced chicken, sliced steak, towel-wrapped tortillas, guac, salsa, pickled cucumber, charred corn, coriander, lime wedges, and fresh chilli."
+          },
+          {
+            id: "v-snacks",
+            title: "Leave snacks out for grazing",
+            detail: "Plain salted corn chips (with guac & salsa), veggie sticks + hummus, plain olives, strawberries & blueberries, and stuffed dates."
+          }
+        ]
+      }
+    ];
+
+    // State
+    let state = loadState();
+    let timerState = {};
+    TIMERS.forEach(t => {
+      timerState[t.id] = { remaining: t.seconds, running: false, interval: null, done: false };
+    });
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            checked: parsed.checked || {},
+            activePhase: parsed.activePhase || "all"
+          };
+        }
+      } catch (e) {}
+      return { checked: {}, activePhase: "all" };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function allItems() {
+      return SECTIONS.flatMap(s => s.items.map(i => ({ ...i, phase: s.phase })));
+    }
+
+    function render() {
+      renderProgress();
+      renderTabs();
+      renderChecklist();
+    }
+
+    function renderProgress() {
+      const items = allItems();
+      const done = items.filter(i => state.checked[i.id]).length;
+      const pct = items.length ? Math.round((done / items.length) * 100) : 0;
+      document.getElementById("progressFill").style.width = pct + "%";
+      document.getElementById("progressLabel").textContent = `${done} / ${items.length} (${pct}%)`;
+    }
+
+    function renderTabs() {
+      const items = allItems();
+      const tabsEl = document.getElementById("tabs");
+      tabsEl.innerHTML = "";
+      PHASES.forEach(p => {
+        const phaseItems = p.id === "all" ? items : items.filter(i => i.phase === p.id);
+        const done = phaseItems.filter(i => state.checked[i.id]).length;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tab" + (state.activePhase === p.id ? " active" : "");
+        btn.innerHTML = `${p.label} <span class="count">${done}/${phaseItems.length}</span>`;
+        btn.addEventListener("click", () => {
+          state.activePhase = p.id;
+          saveState();
+          render();
+        });
+        tabsEl.appendChild(btn);
+      });
+    }
+
+    function renderChecklist() {
+      const root = document.getElementById("checklistRoot");
+      root.innerHTML = "";
+      const visibleSections = SECTIONS.filter(s => state.activePhase === "all" || s.phase === state.activePhase);
+
+      visibleSections.forEach(sec => {
+        const secEl = document.createElement("section");
+        secEl.className = "section";
+
+        const doneCount = sec.items.filter(i => state.checked[i.id]).length;
+        secEl.innerHTML = `
+          <div class="section-header">
+            <h2 class="section-title">${sec.title}</h2>
+            <span class="section-sub">${doneCount}/${sec.items.length}</span>
+          </div>
+        `;
+
+        sec.items.forEach(item => {
+          const isChecked = !!state.checked[item.id];
+          const el = document.createElement("div");
+          el.className = "item" + (isChecked ? " checked" : "");
+          el.setAttribute("role", "checkbox");
+          el.setAttribute("aria-checked", isChecked ? "true" : "false");
+
+          let badgesHtml = "";
+          if (item.badges && item.badges.length) {
+            badgesHtml = "<div>" + item.badges.map(b =>
+              `<span class="badge badge-${b.type}">${b.text}</span>`
+            ).join("") + "</div>";
+          }
+
+          el.innerHTML = `
+            <div class="checkbox">${isChecked ? "✓" : ""}</div>
+            <div class="item-content">
+              <div class="item-title">${item.title}</div>
+              ${item.detail ? `<div class="item-detail">${item.detail}</div>` : ""}
+              ${badgesHtml}
+            </div>
+          `;
+
+          el.addEventListener("click", () => {
+            state.checked[item.id] = !state.checked[item.id];
+            saveState();
+            render();
+          });
+
+          secEl.appendChild(el);
+        });
+
+        root.appendChild(secEl);
+      });
+    }
+
+    // Timers
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function beep() {
+      try {
+        if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 300]);
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        [0, 0.22, 0.44].forEach(offset => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = 880;
+          gain.gain.value = 0.18;
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + offset);
+          osc.stop(ctx.currentTime + offset + 0.15);
+        });
+      } catch (e) {}
+    }
+
+    function renderTimers() {
+      const grid = document.getElementById("timersGrid");
+      grid.innerHTML = "";
+      TIMERS.forEach(t => {
+        const st = timerState[t.id];
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "timer-btn" + (st.running ? " running" : "") + (st.done ? " done" : "");
+        btn.innerHTML = `
+          <span class="timer-name">${t.name}</span>
+          <span class="timer-time">${st.done ? "DONE!" : formatTime(st.remaining)}</span>
+          <span class="timer-hint">${st.running ? "tap to pause" : st.done ? "tap to reset" : "tap to start"}</span>
+        `;
+
+        let lastTap = 0;
+        btn.addEventListener("click", () => {
+          const now = Date.now();
+          if (now - lastTap < 320) {
+            // Double tap -> reset
+            clearInterval(st.interval);
+            st.running = false;
+            st.done = false;
+            st.remaining = t.seconds;
+            renderTimers();
+            lastTap = 0;
+            return;
+          }
+          lastTap = now;
+
+          if (st.done) {
+            st.done = false;
+            st.remaining = t.seconds;
+            renderTimers();
+            return;
+          }
+
+          if (st.running) {
+            clearInterval(st.interval);
+            st.running = false;
+          } else {
+            st.running = true;
+            st.interval = setInterval(() => {
+              st.remaining--;
+              if (st.remaining <= 0) {
+                clearInterval(st.interval);
+                st.running = false;
+                st.done = true;
+                st.remaining = 0;
+                beep();
+              }
+              renderTimers();
+            }, 1000);
+          }
+          renderTimers();
+        });
+
+        grid.appendChild(btn);
+      });
+    }
+
+    // Wake Lock
+    let wakeLock = null;
+    const wakeBtn = document.getElementById("wakeBtn");
+    wakeBtn.addEventListener("click", async () => {
+      if (!("wakeLock" in navigator)) {
+        wakeBtn.textContent = "Wake Lock N/A";
+        return;
+      }
+      try {
+        if (wakeLock) {
+          await wakeLock.release();
+          wakeLock = null;
+          wakeBtn.classList.remove("active");
+          wakeBtn.textContent = "Screen: Auto";
+        } else {
+          wakeLock = await navigator.wakeLock.request("screen");
+          wakeBtn.classList.add("active");
+          wakeBtn.textContent = "Screen: Awake";
+          wakeLock.addEventListener("release", () => {
+            wakeLock = null;
+            wakeBtn.classList.remove("active");
+            wakeBtn.textContent = "Screen: Auto";
+          });
+        }
+      } catch (e) {
+        wakeBtn.textContent = "Screen: Auto";
+      }
+    });
+
+    // Reset
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      if (confirm("Reset all checked items?")) {
+        state.checked = {};
+        saveState();
+        render();
+      }
+    });
+
+    render();
+    renderTimers();
+  </script>
+</body>
+</html>
