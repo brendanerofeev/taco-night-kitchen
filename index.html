@@ -390,7 +390,8 @@
         <span style="color:var(--muted);font-size:0.78rem;">tap to expand</span>
       </summary>
       <div class="alert-body">
-        <p style="margin:0 0 6px;"><strong>NO:</strong> Dairy, Gluten, Soy, Refined Sugar, <strong>Onion</strong> (Kate). <strong>OK:</strong> Garlic.</p>
+        <p style="margin:0 0 6px;"><strong>NO (dietary):</strong> Dairy, Gluten, Soy, Refined Sugar, <strong>Onion</strong> (Kate). <strong>OK:</strong> Garlic.</p>
+        <p style="margin:0 0 6px;"><strong>Kate dislikes (keep out of meats &amp; guac):</strong> Tomato, Corn (chips &amp; tortillas OK), Coriander, Lime. Salsa &amp; charred corn are fine as separate sides.</p>
         <p style="margin:0 0 6px;"><strong>Cross-contamination:</strong> Use separate utensils &amp; a clean pan/board if Azure or Kate is coeliac/allergic.</p>
         <p style="margin:0;"><strong>Gear:</strong> Fan-forced oven, induction cooktop, stainless steel cookware. <strong>Target:</strong> Tacos on table ~6:30–7:00 pm, snacks left out after.</p>
       </div>
@@ -446,7 +447,8 @@
           {
             id: "p-marinate-chicken",
             title: "Marinate chicken thighs (~800g)",
-            detail: "Toss chicken thighs with half the spice mix, lime juice, crushed fresh garlic, and olive oil. Set aside."
+            detail: "Toss chicken thighs with half the spice mix, crushed fresh garlic, and olive oil. Set aside.",
+            badges: [{ type: "warn", text: "NO lime — keep Kate-safe" }]
           },
           {
             id: "p-rub-steak",
@@ -465,14 +467,17 @@
           },
           {
             id: "p-chop-fresh",
-            title: "Prep corn & fresh table bits",
-            detail: "Slice kernels off 3 corn cobs into a bowl. Roughly chop coriander, slice fresh chilli, and cut limes into wedges."
+            title: "Prep corn & fresh table bits (on the side)",
+            detail: "Slice kernels off 3 corn cobs into a bowl. Roughly chop coriander, slice fresh chilli, and cut limes into wedges — keep on the side so Kate can skip."
           },
           {
             id: "p-salsa",
             title: "Make fresh no-onion salsa",
             detail: "Dice 4 ripe tomatoes small + ½ Lebanese cucumber (for crunch). Toss with coriander, lime juice, fresh chilli, and salt. Let sit 10 mins so juices release.",
-            badges: [{ type: "tip", text: "Start 10m Salsa timer ↑" }]
+            badges: [
+              { type: "tip", text: "Start 10m Salsa timer ↑" },
+              { type: "warn", text: "Has tomato, lime & coriander (not for Kate)" }
+            ]
           }
         ]
       },
@@ -484,7 +489,8 @@
           {
             id: "c-corn",
             title: "Char the corn",
-            detail: "Hot stainless pan + splash of olive oil. Add corn kernels and <strong>leave them alone</strong> so they blacken in spots, then stir and repeat. Finish with lime juice, salt, a pinch of smoked paprika, and coriander."
+            detail: "Hot stainless pan + splash of olive oil. Add corn kernels and <strong>leave them alone</strong> so they blacken in spots, then stir and repeat. Finish with lime juice, salt, a pinch of smoked paprika, and coriander.",
+            badges: [{ type: "warn", text: "Has corn, lime & coriander (not for Kate)" }]
           },
           {
             id: "c-chicken",
@@ -512,7 +518,8 @@
           {
             id: "v-guac",
             title: "Make guacamole (last minute!)",
-            detail: "Mash 3 ripe avocados with juice of 1 lime, 1 small clove crushed garlic, handful of coriander, salt, and optional fresh chilli. Serve straight away so it doesn't brown."
+            detail: "Mash 3 ripe avocados with 1 small clove crushed garlic, salt, and optional fresh chilli. Serve straight away so it doesn't brown.",
+            badges: [{ type: "warn", text: "NO lime, NO coriander — keep Kate-safe" }]
           },
           {
             id: "v-tacos",
