@@ -414,7 +414,6 @@
 
     const PHASES = [
       { id: "all", label: "All" },
-      { id: "shop", label: "Shop" },
       { id: "prep", label: "Prep" },
       { id: "cook", label: "Cook" },
       { id: "serve", label: "Serve" }
@@ -427,37 +426,6 @@
     ];
 
     const SECTIONS = [
-      {
-        id: "shop-proteins",
-        phase: "shop",
-        title: "Shop — Proteins & Produce",
-        items: [
-          { id: "s-chicken", title: "Chicken thighs (~800g)" },
-          { id: "s-steak", title: "Rump or skirt steak (~500g)" },
-          { id: "s-avos", title: "Avocados (3 ripe)", detail: "For guacamole." },
-          { id: "s-tomatoes", title: "Tomatoes (4 ripe)", detail: "For fresh salsa." },
-          { id: "s-cucumbers", title: "Lebanese cucumbers (2)", detail: "1 for pickling, ½ for salsa, ½ for veggie sticks." },
-          { id: "s-corn", title: "Corn cobs (3)", detail: "For charred corn." },
-          { id: "s-veggies", title: "Carrots (2), red capsicum (1), celery (2 stalks)", detail: "For veggie sticks." },
-          { id: "s-aromatics", title: "Fresh garlic, fresh chilli, coriander (1 bunch), limes (4–5)" },
-          { id: "s-fruit", title: "Strawberries, blueberries & Medjool dates" }
-        ]
-      },
-      {
-        id: "shop-pantry",
-        phase: "shop",
-        title: "Shop — Pantry, Snacks & Spices",
-        items: [
-          { id: "s-tortillas", title: "100% corn tortillas (GF)", badges: [{ type: "warn", text: "Check label: corn, water, lime only — no wheat" }] },
-          { id: "s-chips", title: "Plain salted corn chips", badges: [{ type: "warn", text: "Plain only — no flavoured (onion/sugar/dairy)" }] },
-          { id: "s-hummus", title: "Store-bought hummus", badges: [{ type: "warn", text: "Check label: no onion, dairy, gluten, soy, sugar" }] },
-          { id: "s-almond", title: "100% almond butter", badges: [{ type: "warn", text: "100% almonds only — no sugar or soy oil" }] },
-          { id: "s-olives", title: "Plain olives (kalamata or green)", badges: [{ type: "warn", text: "Unstuffed & unmarinated only" }] },
-          { id: "s-pantry", title: "Olive oil, apple cider vinegar, honey", badges: [{ type: "warn", text: "No malt vinegar (contains gluten)" }] },
-          { id: "s-spices-buy", title: "Dried oregano & black pepper", detail: "Likely need to buy." },
-          { id: "s-spices-check", title: "Check at home: cumin, smoked paprika, pure chilli powder, salt & flaky sea salt", badges: [{ type: "warn", text: "Chilli powder must be 100% chilli (no onion/garlic blend)" }] }
-        ]
-      },
       {
         id: "prep-steps",
         phase: "prep",
@@ -572,9 +540,10 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
+          const validPhases = PHASES.map(p => p.id);
           return {
             checked: parsed.checked || {},
-            activePhase: parsed.activePhase || "all"
+            activePhase: validPhases.includes(parsed.activePhase) ? parsed.activePhase : "all"
           };
         }
       } catch (e) {}
